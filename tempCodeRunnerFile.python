@@ -1,0 +1,57 @@
+class Process:
+    def __init__(self, pid, at, bt, priority):
+        self.pid = pid
+        self.at = at
+        self.bt = bt
+        self.priority = priority
+        self.ct = 0
+        self.tat = 0
+        self.wt = 0
+
+
+p = [
+    Process(1, 0, 8, 4),
+    Process(2, 3, 4, 1),
+    Process(3, 4, 9, 3),
+    Process(4, 5, 5, 2)
+]
+
+time = 0
+completed = 0
+flag = [False] * 4
+
+while completed < 4:
+    idx = -1
+
+    for i in range(4):
+        if not flag[i] and p[i].at <= time:
+            if idx == -1 or p[i].priority < p[idx].priority:
+                idx = i
+
+    if idx == -1:
+        time += 1
+        continue
+
+    time += p[idx].bt
+
+    p[idx].ct = time
+    p[idx].tat = p[idx].ct - p[idx].at
+    p[idx].wt = p[idx].tat - p[idx].bt
+
+    flag[idx] = True
+    completed += 1
+
+
+print("PID\tAT\tBT\tPriority\tCT\tTAT\tWT")
+
+totalWT = 0
+totalTAT = 0
+
+for x in p:
+    print(f"P{x.pid}\t{x.at}\t{x.bt}\t{x.priority}\t\t{x.ct}\t{x.tat}\t{x.wt}")
+
+    totalWT += x.wt
+    totalTAT += x.tat
+
+print("\nAverage Waiting Time:", totalWT / 4)
+print("Average Turnaround Time:", totalTAT / 4)
